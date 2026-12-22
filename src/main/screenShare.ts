@@ -22,6 +22,9 @@ const supportsLoopbackWithoutChrome = process.platform === "win32" && Number(rel
 // otherwise the renderer could silently take screenshots of any window or screen
 let pickerSourceIds = new Set<string>();
 
+// people take their time picking a window
+const PICKER_TIMEOUT_MS = 30 * 60 * 1000;
+
 export function registerScreenShareHandler() {
     handle(IpcEvents.CAPTURER_GET_LARGE_THUMBNAIL, async (_, id: string) => {
         if (!pickerSourceIds.has(id)) return;
@@ -66,7 +69,7 @@ export function registerScreenShareHandler() {
                 const stream = await sendRendererCommand<StreamPick>(IpcCommands.SCREEN_SHARE_PICKER, {
                     screens: [video],
                     skipPicker: true
-                }).catch(e => {
+                }, PICKER_TIMEOUT_MS).catch(e => {
                     console.error("Error during screenshare picker", e);
                     return null;
                 });
@@ -82,7 +85,7 @@ export function registerScreenShareHandler() {
         const choice = await sendRendererCommand<StreamPick>(IpcCommands.SCREEN_SHARE_PICKER, {
             screens: data,
             skipPicker: false
-        }).catch(e => {
+        }, PICKER_TIMEOUT_MS).catch(e => {
             console.error("Error during screenshare picker", e);
             return null;
         });

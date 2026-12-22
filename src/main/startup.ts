@@ -111,7 +111,8 @@ function init() {
 
     // [MEPHEDRONE]: desktops often report a non-standard font DPI (e.g. Xft.dpi 120), which makes Chromium blow the
     // whole UI up (~1.1x). Render at the real 1.0x unless the user asks for a scale (MEPH_SCALE=1.25 or --force-device-scale-factor).
-    if (!app.commandLine.hasSwitch("force-device-scale-factor")) {
+    // (Wayland reports the real scale of the screen, so leave that alone)
+    if (!app.commandLine.hasSwitch("force-device-scale-factor") && (process.env.MEPH_SCALE || process.env.XDG_SESSION_TYPE !== "wayland")) {
         app.commandLine.appendSwitch("force-device-scale-factor", process.env.MEPH_SCALE || "1");
     }
 

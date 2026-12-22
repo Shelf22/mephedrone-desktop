@@ -6,7 +6,7 @@
 
 import { join } from "path";
 
-import { app, type BrowserWindow, dialog, Menu, type NativeImage, nativeImage, Tray } from "electron";
+import { app, type BrowserWindow, Menu, type NativeImage, nativeImage, Tray } from "electron";
 import { STATIC_DIR } from "shared/paths";
 import { sleep } from "shared/utils/sleep";
 
@@ -19,7 +19,6 @@ import { resolveAssetPath } from "./userAssets";
 import { clearData } from "./utils/clearData";
 import { relaunch } from "./utils/relaunch";
 import { showWindow } from "./utils/showWindow";
-import { downloadVencordAsar } from "./utils/vencordLoader";
 
 type TrayVariant = "tray" | "trayUnread" | "traySpeaking" | "trayIdle" | "trayMuted" | "trayDeafened";
 
@@ -157,13 +156,17 @@ const setTrayVariantListener = (variant: TrayVariant) => {
     }
 };
 
-if (!AppEvents.listeners("userAssetChanged").includes(userAssetChangedListener)) {
-    AppEvents.on("userAssetChanged", userAssetChangedListener);
-}
+// (put back by every initTray: destroyTray takes them off)
+function listenForTrayChanges() {
+    if (!AppEvents.listeners("userAssetChanged").includes(userAssetChangedListener)) {
+        AppEvents.on("userAssetChanged", userAssetChangedListener);
+    }
 
-if (!AppEvents.listeners("setTrayVariant").includes(setTrayVariantListener)) {
-    AppEvents.on("setTrayVariant", setTrayVariantListener);
+    if (!AppEvents.listeners("setTrayVariant").includes(setTrayVariantListener)) {
+        AppEvents.on("setTrayVariant", setTrayVariantListener);
+    }
 }
+listenForTrayChanges();
 
 export function destroyTray() {
     AppEvents.off("userAssetChanged", userAssetChangedListener);
@@ -228,6 +231,7 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
             console.error("[Tray] Failed to destroy existing tray during init:", e);
         }
     }
+    listenForTrayChanges();
 
     if (isLinux && nativeSNI) {
         try {
@@ -246,7 +250,6 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                     { id: 11, type: "separator" as const, enabled: true, visible: true },
                     { id: 5, label: "Launch Arguments", enabled: true, visible: true },
                     { id: 12, type: "separator" as const, enabled: true, visible: true },
-                    { id: 3, label: "Repair Equicord", enabled: true, visible: true },
                     { id: 4, label: "Reset [MEPHEDRONE]", enabled: true, visible: true },
                     { id: 7, type: "separator" as const, enabled: true, visible: true },
                     { id: 8, label: "Restart", enabled: true, visible: true },
@@ -275,22 +278,6 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                             break;
                         case 2: // about
                             createAboutWindow();
-                            break;
-                        case 3: // repair equicord
-                            downloadVencordAsar()
-                                .then(() => {
-                                    setTimeout(() => {
-                                        destroyTray();
-                                        relaunch();
-                                    }, 0);
-                                })
-                                .catch(err => {
-                                    console.error("[Tray] Repair Equicord failed:", err);
-                                    dialog.showErrorBox(
-                                        "Repair Equicord failed",
-                                        `Could not download Equicord:\n\n${err instanceof Error ? err.message : String(err)}`
-                                    );
-                                });
                             break;
                         case 4: // reset Equibop
                             clearData(win);
@@ -347,23 +334,6 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
             click: createArgumentsWindow
         },
         { type: "separator" },
-        {
-            label: "Repair Equicord",
-            async click() {
-                try {
-                    await downloadVencordAsar();
-                } catch (err) {
-                    console.error("[Tray] Repair Equicord failed:", err);
-                    dialog.showErrorBox(
-                        "Repair Equicord failed",
-                        `Could not download Equicord:\n\n${err instanceof Error ? err.message : String(err)}`
-                    );
-                    return;
-                }
-                destroyTray();
-                relaunch();
-            }
-        },
         {
             label: "Reset [MEPHEDRONE]",
             async click() {

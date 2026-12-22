@@ -90,7 +90,7 @@
 
         button {
             padding: 0.6em;
-            background: red;
+            background: #555;
             color: white;
             border-radius: 6px;
             border: none;
@@ -110,18 +110,9 @@
 
 <body>
     <h1>Welcome to [MEPHEDRONE]</h1>
-    <p>Let's customise your experience!</p>
+    <p>These all can be changed later.</p>
 
     <form>
-        <label>
-            <h2>Discord Branch</h2>
-            <select name="discordBranch">
-                <option value="stable">stable</option>
-                <option value="canary">canary</option>
-                <option value="ptb">ptb</option>
-            </select>
-        </label>
-
         <label>
             <div>
                 <h2>Start with System</h2>
@@ -132,8 +123,8 @@
 
         <label>
             <div>
-                <h2>Rich Presence</h2>
-                <span>Enable Rich presence (game activity)</span>
+                <h2>Show my games</h2>
+                <span>Friends see what you play (Rich Presence)</span>
             </div>
             <input type="checkbox" name="richPresence" />
         </label>
@@ -141,7 +132,7 @@
         <label>
             <div>
                 <h2>Import Settings</h2>
-                <span>Import Settings from existing Equicord install (if found)</span>
+                <span>Bring your settings over from Equicord, if you have it</span>
             </div>
             <input type="checkbox" name="importSettings" checked />
         </label>
@@ -153,10 +144,21 @@
             </div>
             <input type="checkbox" name="minimizeToTray" checked />
         </label>
+        <details>
+            <summary>Advanced</summary>
+        <label>
+            <h2>Discord Branch</h2>
+            <select name="discordBranch">
+                <option value="stable">stable</option>
+                <option value="canary">canary</option>
+                <option value="ptb">ptb</option>
+            </select>
+        </label>
+        </details>
     </form>
     <div id="buttons">
         <button id="cancel">Quit</button>
-        <button id="submit">Submit</button>
+        <button id="submit">Continue</button>
     </div>
 </body>
 

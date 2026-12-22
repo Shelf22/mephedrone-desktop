@@ -34,7 +34,6 @@ import {
     DEFAULT_HEIGHT,
     DEFAULT_WIDTH,
     isLinux,
-    MessageBoxChoice,
     MIN_HEIGHT,
     MIN_WIDTH
 } from "./constants";
@@ -51,7 +50,7 @@ import { isDiscordUrl } from "./utils/isDiscordUrl";
 import { handleExternalUrl, makeLinksOpenExternally } from "./utils/makeLinksOpenExternally";
 import { relaunch } from "./utils/relaunch";
 import { applyDeckKeyboardFix, askToApplySteamLayout, isDeckGameMode } from "./utils/steamOS";
-import { downloadVencordAsar, ensureVencordFiles } from "./utils/vencordLoader";
+import { ensureVencordFiles } from "./utils/vencordLoader";
 import { VENCORD_DIR } from "./vencordDir";
 
 let isQuitting = false;
@@ -98,15 +97,6 @@ function initMenuBar(win: BrowserWindow) {
         {
             label: "About [MEPHEDRONE]",
             click: createAboutWindow
-        },
-        {
-            label: "Force Update Equicord",
-            async click() {
-                await downloadVencordAsar();
-                destroyTray();
-                relaunch();
-            },
-            toolTip: "[MEPHEDRONE] will automatically restart after this operation"
         },
         {
             label: "Reset [MEPHEDRONE]",
@@ -423,8 +413,8 @@ function buildBrowserWindowOptions(): BrowserWindowConstructorOptions {
             ...(Settings.store.middleClickAutoscroll && {
                 enableBlinkFeatures: "MiddleClickAutoscroll"
             }),
-            // disable renderer backgrounding to prevent the app from unloading when in the background
-            backgroundThrottling: false
+            // a hidden window rests; Chromium leaves pages that play sound or are in a call alone
+            backgroundThrottling: true
         },
         frame: !frameless,
         autoHideMenuBar: enableMenu,
@@ -515,7 +505,6 @@ function createMainWindow() {
     win.webContents.session.setUserAgent(BrowserUserAgent);
     win.webContents.setUserAgent(BrowserUserAgent);
     addSplashLog();
-    win.webContents.setWebRTCIPHandlingPolicy("default_public_and_private_interfaces");
 
     // if the open-url event is fired (in index.ts) while starting up, darwinURL will be set. If not fall back to checking the process args (which Windows and Linux use for URI calling.)
     // win.webContents.session.clearCache().then(() => {
@@ -563,22 +552,15 @@ function retryUrl(url: string, description: string) {
 }
 
 async function showStartupError(error: unknown) {
-    const canRepair = !State.store.equicordDir;
-    const { response } = await dialog.showMessageBox({
+    await dialog.showMessageBox({
         type: "error",
         message: "[MEPHEDRONE] failed to start",
-        detail: canRepair
-            ? `${error}\n\nRepair will re-download Equicord and restart [MEPHEDRONE].`
-            : `${error}\n\nYou are using a custom Equicord directory, make sure it contains a valid build.`,
-        buttons: canRepair ? ["Repair", "Quit"] : ["Quit"],
-        defaultId: MessageBoxChoice.Default,
-        cancelId: canRepair ? MessageBoxChoice.Cancel : MessageBoxChoice.Default
+        detail: State.store.equicordDir
+            ? `${error}\n\nYou are using a custom client folder, make sure it contains a valid build.`
+            : `${error}\n\nPlease install [MEPHEDRONE] again: https://github.com/Shelf22/mephedrone/releases`,
+        buttons: ["Quit"]
     });
-
-    if (!canRepair || response === MessageBoxChoice.Cancel) return app.exit(1);
-
-    updateSplashMessage("Repairing Equicord...");
-    downloadVencordAsar().then(relaunch, showStartupError);
+    app.exit(1);
 }
 
 export async function createWindows() {

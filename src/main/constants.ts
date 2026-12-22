@@ -80,12 +80,13 @@ export const BrowserUserAgent =
     BrowserUserAgents[CommandLine.values["user-agent-os"] || process.platform] ||
     BrowserUserAgents.windows;
 
-export const enum MessageBoxChoice {
-    Default,
-    Cancel
-}
 
 export const IS_FLATPAK = process.env.FLATPAK_ID !== undefined;
 export const isWayland =
     process.platform === "linux" && (process.env.XDG_SESSION_TYPE === "wayland" || !!process.env.WAYLAND_DISPLAY);
 export const isLinux = process.platform === "linux";
+
+export const enum MessageBoxChoice {
+    Default,
+    Cancel
+}

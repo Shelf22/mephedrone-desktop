@@ -14,7 +14,7 @@ import { IpcEvents } from "shared/IpcEvents";
 import { mainWin } from "./mainWindow";
 
 const xdgRuntimeDir = process.env.XDG_RUNTIME_DIR;
-const socketFile = xdgRuntimeDir ? join(xdgRuntimeDir, "vesktop-ipc") : null;
+const socketFile = xdgRuntimeDir ? join(xdgRuntimeDir, "mephedrone-ipc") : null;
 
 const Actions = new Set([IpcEvents.TOGGLE_SELF_DEAF, IpcEvents.TOGGLE_SELF_MUTE]);
 
